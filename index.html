@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>HPanel Dashboard v1.3</title>
+<title>HPanel Dashboard v1.4</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,18 +37,18 @@ body{
   background:
     radial-gradient(
       circle at 12% 0%,
-      rgba(255,180,58,.23),
+      rgba(0,212,255,.23),
       transparent 32%
     ),
     radial-gradient(
       circle at 88% 30%,
-      rgba(62,227,154,.11),
+      rgba(124,92,255,.11),
       transparent 30%
     ),
     linear-gradient(
       180deg,
-      #120e0b,
-      #070605
+      #070b16,
+      #05070e
     );
 }
 
@@ -166,7 +166,7 @@ body.intro.intro-show .footer{
 
   border-radius:999px;
 
-  background:rgba(62,227,154,.15);
+  background:rgba(124,92,255,.15);
   color:var(--mint);
 }
 
@@ -234,8 +234,8 @@ body.intro.intro-show .footer{
   background:
     linear-gradient(
       180deg,
-      #6af3b8,
-      #17c77a
+      #3de8c5,
+      #00c9a0
     );
 
   color:#042016;
@@ -245,8 +245,8 @@ body.intro.intro-show .footer{
   background:
     linear-gradient(
       180deg,
-      #ffd27a,
-      #ff9d1f
+      #5ee0ff,
+      #00a8e8
     );
 
   color:var(--ink);
@@ -256,8 +256,8 @@ body.intro.intro-show .footer{
   background:
     linear-gradient(
       180deg,
-      #ff8a97,
-      #e23b4d
+      #ff7aaa,
+      #ff4d7a
     );
 
   color:#fff;
@@ -298,7 +298,7 @@ body.intro.intro-show .footer{
     linear-gradient(
       145deg,
       rgba(255,255,255,.085),
-      rgba(255,180,58,.045),
+      rgba(0,212,255,.045),
       rgba(255,255,255,.025)
     );
 
@@ -343,7 +343,7 @@ body.intro.intro-show .footer{
   border-radius:50%;
 
   background:
-    rgba(255,180,58,.05);
+    rgba(0,212,255,.05);
 
   filter:blur(25px);
 
@@ -355,19 +355,19 @@ body.intro.intro-show .footer{
 
 .server.on{
   border-color:
-    rgba(62,227,154,.5);
+    rgba(124,92,255,.5);
 
   background:
     linear-gradient(
       160deg,
-      rgba(62,227,154,.16),
-      rgba(255,180,58,.04)
+      rgba(124,92,255,.16),
+      rgba(0,212,255,.04)
     );
 }
 
 .server.starting{
   border-color:
-    rgba(255,180,58,.5);
+    rgba(0,212,255,.5);
 }
 
 .serverHead{
@@ -529,7 +529,7 @@ body.intro.intro-show .footer{
   color:var(--text);
 
   background:
-    rgba(255,180,58,.14);
+    rgba(0,212,255,.14);
 }
 
 .view{
@@ -568,11 +568,11 @@ textarea{
 input:focus,
 textarea:focus{
   border-color:
-    rgba(255,180,58,.7);
+    rgba(0,212,255,.7);
 
   box-shadow:
     0 0 0 3px
-    rgba(255,180,58,.08);
+    rgba(0,212,255,.08);
 }
 
 textarea{
@@ -594,7 +594,7 @@ textarea{
   inset:0;
 
   background:
-    rgba(8,6,4,.68);
+    rgba(4,6,12,.68);
 
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
@@ -633,7 +633,7 @@ textarea{
   border:1px solid var(--line);
 
   background:
-    rgba(22,17,12,.78);
+    rgba(12,18,36,.78);
 
   backdrop-filter:blur(22px);
   -webkit-backdrop-filter:blur(22px);
@@ -718,12 +718,12 @@ textarea{
   font-size:25px;
 
   background:
-    rgba(255,180,58,.12);
+    rgba(0,212,255,.12);
 
   color:var(--gold);
 
   border:1px solid
-    rgba(255,180,58,.22);
+    rgba(0,212,255,.22);
 
   box-shadow:
     inset 0 1px 0
@@ -763,20 +763,20 @@ textarea{
   color:var(--rose);
 
   background:
-    rgba(255,113,128,.10);
+    rgba(0,212,255,.10);
 
   border-color:
-    rgba(255,113,128,.25);
+    rgba(0,212,255,.25);
 }
 
 .dialogSuccess .dialogIcon{
   color:var(--mint);
 
   background:
-    rgba(62,227,154,.10);
+    rgba(124,92,255,.10);
 
   border-color:
-    rgba(62,227,154,.25);
+    rgba(124,92,255,.25);
 }
 
 
@@ -799,7 +799,7 @@ textarea{
   border-radius:14px;
 
   background:
-    rgba(23,18,13,.78);
+    rgba(12,18,36,.78);
 
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
@@ -837,7 +837,7 @@ textarea{
 }
 
 .toast.err{
-  color:#ffb0b7;
+  color:#ff8aaa;
 }
 
 .toast.info{
@@ -883,7 +883,7 @@ textarea{
   border:2px solid
     rgba(0,0,0,.25);
 
-  border-top-color:#111;
+  border-top-color:#0a0e1a;
 
   border-radius:50%;
 
@@ -918,7 +918,7 @@ textarea{
   border-radius:13px;
 
   background:
-    rgba(20,15,10,.94);
+    rgba(8,12,24,.94);
 
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
@@ -1022,7 +1022,7 @@ textarea{
   border-radius:12px;
 
   background:
-    rgba(22,17,12,.96);
+    rgba(12,18,36,.96);
 
   backdrop-filter:blur(18px);
   -webkit-backdrop-filter:blur(18px);
@@ -1099,7 +1099,7 @@ textarea{
 
 .dropItem:hover{
   background:
-    rgba(255,180,58,.13);
+    rgba(0,212,255,.13);
 }
 
 .dropItem.custom{
@@ -1128,7 +1128,7 @@ textarea{
 
   border:
     1px solid
-    rgba(255,186,92,.13);
+    rgba(80,160,255,.13);
 
   background:
     rgba(255,255,255,.035);
@@ -1148,7 +1148,7 @@ textarea{
 
 .fileItem:hover{
   background:
-    rgba(255,180,58,.10);
+    rgba(0,212,255,.10);
 
   border-color:
     var(--line);
@@ -1264,7 +1264,7 @@ textarea{
     linear-gradient(
       145deg,
       rgba(255,255,255,.055),
-      rgba(255,180,58,.035),
+      rgba(0,212,255,.035),
       rgba(255,255,255,.018)
     );
 
@@ -1411,7 +1411,7 @@ textarea{
       >
         <span class="gold">H</span><span class="gold">P</span>anel
         <span>&nbsp;<span class="gold">D</span>ashboard&nbsp;</span>
-        <span class="gold">v1.3</span>
+        <span class="gold">v1.4</span>
       </div>
 
 
