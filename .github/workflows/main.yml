@@ -402,9 +402,22 @@ jobs:
           sudo -H env HOME=/root XDG_CONFIG_HOME=/root/.config \
             "./$BIN" -batchmode -nographics \
             > "$GITHUB_WORKSPACE/lac-server.log" 2>&1 &
-          echo $! > "$GITHUB_WORKSPACE/lac.pid"
-          sleep 25
-          if ! kill -0 "$(cat "$GITHUB_WORKSPACE/lac.pid")" 2>/dev/null; then
+          SUDO_PID=$!
+          sleep 8
+          # $! is sudo; find the real LAC binary process
+          REAL_PID=$(pgrep -f "LAC_Linux.*x86_64" | head -1 || true)
+          if [ -z "$REAL_PID" ]; then
+            REAL_PID=$(pgrep -f "LAC_Linux" | grep -v sudo | head -1 || true)
+          fi
+          if [ -z "$REAL_PID" ]; then
+            echo "Could not find LAC process; falling back to sudo PID $SUDO_PID"
+            REAL_PID=$SUDO_PID
+          else
+            echo "Resolved LAC PID $REAL_PID (sudo was $SUDO_PID)"
+          fi
+          echo "$REAL_PID" > "$GITHUB_WORKSPACE/lac.pid"
+          sleep 17
+          if ! kill -0 "$REAL_PID" 2>/dev/null; then
             tail -300 "$GITHUB_WORKSPACE/lac-server.log" || true
             exit 1
           fi
