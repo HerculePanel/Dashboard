@@ -35,6 +35,10 @@ on:
         type: choice
         options: ["2.0.1", "2.0.0", "1.9.9", "1.9.7", "1.9.6"]
         default: "2.0.1"
+      custom_assembly_url:
+        description: "Optional URL to custom GameAssembly.so or Frida script (.js). Leave empty for stock."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -152,6 +156,8 @@ jobs:
           echo "CUSTOM_MAP_NAME=$CUSTOM_MAP_NAME" >> "$GITHUB_OUTPUT"
           echo "LAC_VERSION=$LAC_VERSION" >> "$GITHUB_OUTPUT"
           echo "BINARY=LAC_Linux_v${LAC_VERSION}.x86_64" >> "$GITHUB_OUTPUT"
+          CUSTOM_URL=$(echo "${{ inputs.custom_assembly_url }}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          echo "CUSTOM_ASSEMBLY_URL=$CUSTOM_URL" >> "$GITHUB_OUTPUT"
 
       - name: Check required secrets
         env:
@@ -258,6 +264,73 @@ jobs:
           echo "$SERVER" > "$GITHUB_WORKSPACE/server-path.txt"
           echo "Using $SERVER"
 
+      - name: Apply custom GameAssembly or script
+        env:
+          CUSTOM_URL: ${{ steps.config.outputs.CUSTOM_ASSEMBLY_URL }}
+        run: |
+          set -e
+          if [ -z "$CUSTOM_URL" ]; then
+            echo "No custom GameAssembly/script URL — using stock"
+            exit 0
+          fi
+          echo "Custom URL: $CUSTOM_URL"
+          mkdir -p "$GITHUB_WORKSPACE/custom"
+          EXT="${CUSTOM_URL##*.}"
+          EXT=$(echo "$EXT" | tr 'A-Z' 'a-z' | cut -d'?' -f1)
+          OUT="$GITHUB_WORKSPACE/custom/download"
+          wget --timeout=90 --tries=3 -O "$OUT" "$CUSTOM_URL" || { echo "download failed"; exit 1; }
+          [ -s "$OUT" ] || { echo "empty download"; exit 1; }
+
+          SERVER=$(cat "$GITHUB_WORKSPACE/server-path.txt")
+          LACDIR=$(dirname "$SERVER")
+
+          case "$EXT" in
+            js)
+              cp "$OUT" "$GITHUB_WORKSPACE/custom/hook.js"
+              echo "js" > "$GITHUB_WORKSPACE/custom/mode.txt"
+              echo "Frida script saved"
+              ;;
+            so)
+              # replace GameAssembly.so next to the binary or in _Data
+              TARGET=$(find "$LACDIR" -type f -name "GameAssembly.so" -print -quit || true)
+              if [ -z "$TARGET" ]; then
+                # common IL2CPP layout
+                TARGET=$(find "$LACDIR" -type d -name "*_Data" -print -quit || true)
+                [ -n "$TARGET" ] && TARGET="$TARGET/GameAssembly.so"
+              fi
+              if [ -n "$TARGET" ]; then
+                cp -f "$OUT" "$TARGET"
+                echo "Replaced $TARGET"
+              else
+                # drop beside binary
+                cp -f "$OUT" "$LACDIR/GameAssembly.so"
+                echo "Placed GameAssembly.so beside binary"
+              fi
+              echo "so" > "$GITHUB_WORKSPACE/custom/mode.txt"
+              ;;
+            zip)
+              unzip -q -o "$OUT" -d "$GITHUB_WORKSPACE/custom/extracted"
+              GA=$(find "$GITHUB_WORKSPACE/custom/extracted" -type f -name "GameAssembly.so" -print -quit || true)
+              JS=$(find "$GITHUB_WORKSPACE/custom/extracted" -type f -name "*.js" -print -quit || true)
+              if [ -n "$GA" ]; then
+                TARGET=$(find "$LACDIR" -type f -name "GameAssembly.so" -print -quit || true)
+                [ -z "$TARGET" ] && TARGET="$LACDIR/GameAssembly.so"
+                cp -f "$GA" "$TARGET"
+                echo "so" > "$GITHUB_WORKSPACE/custom/mode.txt"
+                echo "Replaced from zip: $TARGET"
+              elif [ -n "$JS" ]; then
+                cp "$JS" "$GITHUB_WORKSPACE/custom/hook.js"
+                echo "js" > "$GITHUB_WORKSPACE/custom/mode.txt"
+                echo "Script from zip saved"
+              else
+                echo "zip contained neither GameAssembly.so nor .js"; exit 1
+              fi
+              ;;
+            *)
+              echo "Unsupported extension: $EXT (use .so, .js, or .zip)"; exit 1
+              ;;
+          esac
+
       - name: Install ServerConfig and optional custom map
         env:
           MAP_NAME: ${{ steps.config.outputs.MAP_NAME }}
@@ -337,6 +410,31 @@ jobs:
           fi
           sudo ss -ulnp || true
           tail -80 "$GITHUB_WORKSPACE/lac-server.log" || true
+
+      - name: Attach custom script if provided
+        run: |
+          set -e
+          if [ ! -f "$GITHUB_WORKSPACE/custom/mode.txt" ]; then
+            exit 0
+          fi
+          MODE=$(cat "$GITHUB_WORKSPACE/custom/mode.txt")
+          if [ "$MODE" != "js" ]; then
+            echo "mode=$MODE (no attach needed)"
+            exit 0
+          fi
+          if [ ! -f "$GITHUB_WORKSPACE/custom/hook.js" ]; then
+            echo "hook.js missing"; exit 1
+          fi
+          pip install --quiet frida-tools || sudo pip install --quiet frida-tools
+          PID=$(cat "$GITHUB_WORKSPACE/lac.pid")
+          echo "Attaching Frida to PID $PID"
+          sudo nohup frida -p "$PID" -l "$GITHUB_WORKSPACE/custom/hook.js" > "$GITHUB_WORKSPACE/frida.log" 2>&1 &
+          echo $! > "$GITHUB_WORKSPACE/frida.pid"
+          sleep 3
+          if ! kill -0 "$(cat "$GITHUB_WORKSPACE/frida.pid")" 2>/dev/null; then
+            echo "Frida attach failed"; cat "$GITHUB_WORKSPACE/frida.log" || true; exit 1
+          fi
+          echo "Frida attached"
 
       - name: Start Playit
         env:
