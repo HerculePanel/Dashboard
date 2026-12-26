@@ -420,10 +420,12 @@ jobs:
           echo "Resolved LAC PID $REAL_PID"
           echo "$REAL_PID" > "$GITHUB_WORKSPACE/lac.pid"
           sleep 17
-          if ! kill -0 "$REAL_PID" 2>/dev/null; then
+          if ! sudo kill -0 "$REAL_PID" 2>/dev/null; then
+            echo "LAC process $REAL_PID died"
             tail -300 "$GITHUB_WORKSPACE/lac-server.log" || true
             exit 1
           fi
+          echo "LAC still running as $REAL_PID"
           sudo ss -ulnp || true
           tail -80 "$GITHUB_WORKSPACE/lac-server.log" || true
 
@@ -600,7 +602,7 @@ jobs:
           while true; do
             NOW=$(date +%s)
             [ $((NOW - START)) -ge "$LIMIT" ] && { echo "Auto-stop after 5h45m"; exit 0; }
-            kill -0 "$(cat "$GITHUB_WORKSPACE/lac.pid")" 2>/dev/null || { tail -100 "$GITHUB_WORKSPACE/lac-server.log"; exit 1; }
+            sudo kill -0 "$(cat "$GITHUB_WORKSPACE/lac.pid")" 2>/dev/null || { tail -100 "$GITHUB_WORKSPACE/lac-server.log"; exit 1; }
             kill -0 "$(cat "$GITHUB_WORKSPACE/playit.pid")" 2>/dev/null || { cat "$GITHUB_WORKSPACE/playit.log"; exit 1; }
             if [ $((NOW - LAST_SYNC)) -ge 60 ]; then
               sync_gist_truth || true
