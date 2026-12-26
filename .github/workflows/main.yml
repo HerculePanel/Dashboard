@@ -441,8 +441,8 @@ jobs:
           echo "Attaching Frida to PID $PID"
           sudo nohup "$FRIDA" -p "$PID" -l "$GITHUB_WORKSPACE/custom/hook.js" > "$GITHUB_WORKSPACE/frida.log" 2>&1 &
           echo $! > "$GITHUB_WORKSPACE/frida.pid"
-          sleep 5
-          echo "===== FRIDA LOG (first 5s) ====="
+          sleep 12
+          echo "===== FRIDA LOG (first 12s) ====="
           cat "$GITHUB_WORKSPACE/frida.log" || true
           echo "===== END FRIDA LOG ====="
           if ! kill -0 "$(cat "$GITHUB_WORKSPACE/frida.pid")" 2>/dev/null; then
