@@ -425,17 +425,15 @@ jobs:
           if [ ! -f "$GITHUB_WORKSPACE/custom/hook.js" ]; then
             echo "hook.js missing"; exit 1
           fi
-          # install so frida is on PATH even under sudo
-          sudo python3 -m pip install --upgrade pip
-          sudo python3 -m pip install frida-tools
-          # find the binary (system or user local)
-          FRIDA=$(command -v frida || true)
-          if [ -z "$FRIDA" ]; then
-            FRIDA=$(find /usr/local/bin /usr/bin "$HOME/.local/bin" /root/.local/bin -name frida -type f 2>/dev/null | head -1 || true)
-          fi
-          if [ -z "$FRIDA" ]; then
-            echo "frida binary not found after install"
-            sudo python3 -m pip show -f frida-tools || true
+          # install frida-tools without touching the system pip
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pip python3-venv
+          python3 -m venv "$GITHUB_WORKSPACE/frida-venv"
+          "$GITHUB_WORKSPACE/frida-venv/bin/pip" install --upgrade pip
+          "$GITHUB_WORKSPACE/frida-venv/bin/pip" install frida-tools
+          FRIDA="$GITHUB_WORKSPACE/frida-venv/bin/frida"
+          if [ ! -x "$FRIDA" ]; then
+            echo "frida binary missing after venv install"
             exit 1
           fi
           echo "Using $FRIDA"
