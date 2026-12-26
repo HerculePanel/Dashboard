@@ -403,14 +403,16 @@ jobs:
             "./$BIN" -batchmode -nographics \
             > "$GITHUB_WORKSPACE/lac-server.log" 2>&1 &
           SUDO_PID=$!
-          sleep 8
-          # $! is sudo; find the real LAC binary process
-          REAL_PID=$(pgrep -f "LAC_Linux.*x86_64" | head -1 || true)
+          sleep 10
+          # LAC runs as root, so plain pgrep can't see it
+          REAL_PID=$(sudo pgrep -f "LAC_Linux.*x86_64" | head -1 || true)
           if [ -z "$REAL_PID" ]; then
-            REAL_PID=$(pgrep -f "LAC_Linux" | grep -v sudo | head -1 || true)
+            REAL_PID=$(sudo pgrep -f "LAC_Linux" | head -1 || true)
           fi
-          if [ -z "$REAL_PID" ]; then
-            echo "Could not find LAC process; falling back to sudo PID $SUDO_PID"
+          if [ -z "$REAL_PID" ] || [ "$REAL_PID" = "$SUDO_PID" ]; then
+            echo "Could not find distinct LAC process; sudo PID was $SUDO_PID"
+            echo "Process list:"
+            sudo ps aux | grep -E "LAC|sudo" | grep -v grep || true
             REAL_PID=$SUDO_PID
           else
             echo "Resolved LAC PID $REAL_PID (sudo was $SUDO_PID)"
