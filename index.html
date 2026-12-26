@@ -1940,6 +1940,27 @@ textarea{
     </div>
 
 
+    <!-- CUSTOM GAMEASSEMBLY / SCRIPT -->
+
+    <div class="field">
+
+      <label>
+        <i class="bi bi-cpu"></i>
+        GameAssembly / اسکریپت سفارشی (اختیاری)
+      </label>
+
+      <input
+        id="customAssemblyUrl"
+        placeholder="https://.../GameAssembly.so  یا  .js  یا  .zip"
+      >
+
+      <div class="sub" style="margin-top:6px;opacity:.75;font-size:13px">
+        لینک مستقیم به GameAssembly.so ، فایل Frida (.js) یا zip حاوی یکی از آنها. خالی بگذارید برای نسخه اصلی.
+      </div>
+
+    </div>
+
+
     <div class="row">
 
       <button
@@ -3644,6 +3665,12 @@ function openStart(slot){
     );
 
 
+  const asm=
+    document.getElementById(
+      "customAssemblyUrl"
+    );
+  if(asm) asm.value="";
+
   document
     .getElementById(
       "startModal"
@@ -3860,7 +3887,12 @@ async function startServer(){
             map,
             admin_code:code,
             custom_map_name:name,
-            version
+            version,
+            custom_assembly_url:
+              document
+                .getElementById("customAssemblyUrl")
+                .value
+                .trim()
           }
 
         })
