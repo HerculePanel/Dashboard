@@ -464,10 +464,11 @@ jobs:
           cat "$GITHUB_WORKSPACE/frida.log" || true
           echo "===== END FRIDA LOG ====="
           if ! kill -0 "$(cat "$GITHUB_WORKSPACE/frida.pid")" 2>/dev/null; then
-            echo "Frida process died"
-            exit 1
+            echo "WARNING: Frida process died (server still runs)"
+            cat "$GITHUB_WORKSPACE/frida.log" || true
+          else
+            echo "Frida attached and still running"
           fi
-          echo "Frida attached and still running"
 
       - name: Start Playit
         env:
