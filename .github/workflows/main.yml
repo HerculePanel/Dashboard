@@ -425,10 +425,23 @@ jobs:
           if [ ! -f "$GITHUB_WORKSPACE/custom/hook.js" ]; then
             echo "hook.js missing"; exit 1
           fi
-          pip install --quiet frida-tools || sudo pip install --quiet frida-tools
+          # install so frida is on PATH even under sudo
+          sudo python3 -m pip install --upgrade pip
+          sudo python3 -m pip install frida-tools
+          # find the binary (system or user local)
+          FRIDA=$(command -v frida || true)
+          if [ -z "$FRIDA" ]; then
+            FRIDA=$(find /usr/local/bin /usr/bin "$HOME/.local/bin" /root/.local/bin -name frida -type f 2>/dev/null | head -1 || true)
+          fi
+          if [ -z "$FRIDA" ]; then
+            echo "frida binary not found after install"
+            sudo python3 -m pip show -f frida-tools || true
+            exit 1
+          fi
+          echo "Using $FRIDA"
           PID=$(cat "$GITHUB_WORKSPACE/lac.pid")
           echo "Attaching Frida to PID $PID"
-          sudo nohup frida -p "$PID" -l "$GITHUB_WORKSPACE/custom/hook.js" > "$GITHUB_WORKSPACE/frida.log" 2>&1 &
+          sudo nohup "$FRIDA" -p "$PID" -l "$GITHUB_WORKSPACE/custom/hook.js" > "$GITHUB_WORKSPACE/frida.log" 2>&1 &
           echo $! > "$GITHUB_WORKSPACE/frida.pid"
           sleep 3
           if ! kill -0 "$(cat "$GITHUB_WORKSPACE/frida.pid")" 2>/dev/null; then
