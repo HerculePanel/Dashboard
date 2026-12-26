@@ -441,11 +441,15 @@ jobs:
           echo "Attaching Frida to PID $PID"
           sudo nohup "$FRIDA" -p "$PID" -l "$GITHUB_WORKSPACE/custom/hook.js" > "$GITHUB_WORKSPACE/frida.log" 2>&1 &
           echo $! > "$GITHUB_WORKSPACE/frida.pid"
-          sleep 3
+          sleep 5
+          echo "===== FRIDA LOG (first 5s) ====="
+          cat "$GITHUB_WORKSPACE/frida.log" || true
+          echo "===== END FRIDA LOG ====="
           if ! kill -0 "$(cat "$GITHUB_WORKSPACE/frida.pid")" 2>/dev/null; then
-            echo "Frida attach failed"; cat "$GITHUB_WORKSPACE/frida.log" || true; exit 1
+            echo "Frida process died"
+            exit 1
           fi
-          echo "Frida attached"
+          echo "Frida attached and still running"
 
       - name: Start Playit
         env:
