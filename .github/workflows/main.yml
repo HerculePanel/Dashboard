@@ -463,6 +463,8 @@ jobs:
           echo "===== FRIDA LOG (first 12s) ====="
           cat "$GITHUB_WORKSPACE/frida.log" || true
           echo "===== END FRIDA LOG ====="
+          # keep dumping the log so chat lines that happen later are visible
+          ( while true; do sleep 20; echo "===== FRIDA LOG (update) ====="; tail -40 "$GITHUB_WORKSPACE/frida.log"; echo "===== END UPDATE ====="; done ) &
           if ! kill -0 "$(cat "$GITHUB_WORKSPACE/frida.pid")" 2>/dev/null; then
             echo "WARNING: Frida process died (server still runs)"
             cat "$GITHUB_WORKSPACE/frida.log" || true
