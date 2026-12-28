@@ -2868,11 +2868,30 @@ async function gist(){
       "/gists/"+C.gist
     );
 
+  const f=
+    d.files?.[C.file]||{};
 
-  return repairGist(
-    d.files?.[C.file]?.content||
-    ""
-  );
+  let raw=
+    f.content||"";
+
+  /*
+    Gist is big, so GitHub returns
+    content:"" with truncated:true.
+    The real text is at raw_url.
+  */
+  if(
+    f.truncated||
+    !raw.trim()
+  ){
+    if(f.raw_url){
+      const r=
+        await fetch(f.raw_url);
+      if(r.ok)
+        raw=await r.text();
+    }
+  }
+
+  return repairGist(raw);
 
 }
 
