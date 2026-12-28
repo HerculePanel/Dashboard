@@ -2789,6 +2789,78 @@ async function json(
    GIST
 ========================================================= */
 
+function defaultServers(){
+
+  const blank=()=>({
+    slot:0,
+    status:"offline",
+    run_id:null,
+    endpoint:null,
+    ip:null,
+    port:null,
+    map:null,
+    version:null,
+    started_at:null
+  });
+
+  return {
+    servers:[1,2,3,4].map(n=>{
+      const s=blank();
+      s.slot=n;
+      return s;
+    })
+  };
+
+}
+
+
+async function repairGist(raw){
+
+  const text=(raw||"").trim();
+
+  if(text){
+    try{
+      const obj=JSON.parse(text);
+      if(obj && Array.isArray(obj.servers))
+        return text;
+    }catch{}
+  }
+
+  const fixed=
+    JSON.stringify(
+      defaultServers(),
+      null,
+      2
+    )+"\n";
+
+  await json(
+    "/gists/"+C.gist,
+    {
+      method:"PATCH",
+      headers:{
+        "Content-Type":
+          "application/json"
+      },
+      body:JSON.stringify({
+        files:{
+          [C.file]:{
+            content:fixed
+          }
+        }
+      })
+    }
+  );
+
+  toast(
+    "servers.json خالی بود — تعمیر شد",
+    "ok"
+  );
+
+  return fixed;
+
+}
+
+
 async function gist(){
 
   const d=
@@ -2797,7 +2869,7 @@ async function gist(){
     );
 
 
-  return (
+  return repairGist(
     d.files?.[C.file]?.content||
     ""
   );
